@@ -17,6 +17,16 @@ public class ApiClientFactory {
 
     private AuthClient authClient;
     private UserClient userClient;
+    private EmployeeClient employeeClient;
+    private SkillClient skillClient;
+    private ProjectClient projectClient;
+    private MilestoneClient milestoneClient;
+    private RoleClient roleClient;
+    private SystemConfigClient systemConfigClient;
+    private TimesheetClient timesheetClient;
+    private ManagerClient managerClient;
+    private AllocationClient allocationClient;
+    private AiClient aiClient;
 
     public ApiClientFactory(UserSession userSession) {
         this.userSession = userSession;
@@ -37,4 +47,85 @@ public class ApiClientFactory {
         }
         return userClient;
     }
+
+    /** Returns the {@link EmployeeClient} (employee management). */
+    public EmployeeClient getEmployeeClient() {
+        if (employeeClient == null) {
+            employeeClient = new EmployeeClient(userSession);
+        }
+        return employeeClient;
+    }
+
+    /** Returns the {@link SkillClient} (global skills catalogue). */
+    public SkillClient getSkillClient() {
+        if (skillClient == null) {
+            skillClient = new SkillClient(userSession);
+        }
+        return skillClient;
+    }
+
+    /** Returns the {@link ProjectClient} (project management). */
+    public ProjectClient getProjectClient() {
+        if (projectClient == null) {
+            projectClient = new ProjectClient(userSession);
+        }
+        return projectClient;
+    }
+
+    /** Returns the {@link MilestoneClient} (milestone management). */
+    public MilestoneClient getMilestoneClient() {
+        if (milestoneClient == null) {
+            milestoneClient = new MilestoneClient(userSession);
+        }
+        return milestoneClient;
+    }
+
+    /** Returns the {@link RoleClient} (role management). */
+    public RoleClient getRoleClient() {
+        if (roleClient == null) {
+            roleClient = new RoleClient(userSession);
+        }
+        return roleClient;
+    }
+
+    /** Returns the {@link SystemConfigClient} (system config management). */
+    public SystemConfigClient getSystemConfigClient() {
+        if (systemConfigClient == null) {
+            systemConfigClient = new SystemConfigClient(userSession);
+        }
+        return systemConfigClient;
+    }
+
+    /** Returns the {@link TimesheetClient} (timesheet detail lookup). */
+    public TimesheetClient getTimesheetClient() {
+        if (timesheetClient == null) {
+            timesheetClient = new TimesheetClient(userSession);
+        }
+        return timesheetClient;
+    }
+
+    /** Returns the {@link ManagerClient} (manager-scoped resources). */
+    public ManagerClient getManagerClient() {
+        if (managerClient == null) {
+            managerClient = new ManagerClient(userSession);
+        }
+        return managerClient;
+    }
+
+    /** Returns the {@link AllocationClient} (create/end allocations). */
+    public AllocationClient getAllocationClient() {
+        if (allocationClient == null) {
+            allocationClient = new AllocationClient(userSession);
+        }
+        return allocationClient;
+    }
+
+    /** Returns the {@link AiClient} (AI features). */
+    public AiClient getAiClient() {
+        if (aiClient == null) {
+            aiClient = new AiClient(userSession);
+        }
+        return aiClient;
+    }
 }
+

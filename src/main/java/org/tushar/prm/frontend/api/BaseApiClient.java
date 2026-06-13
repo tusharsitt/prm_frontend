@@ -10,6 +10,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.List;
 
 /**
  * Shared HTTP foundation for all API client classes.
@@ -68,7 +69,24 @@ public abstract class BaseApiClient {
     }
 
     /**
-     * Performs an authenticated GET with the current JWT token.
+     * Performs an authenticated GET and deserializes a JSON array response.
+     *
+     * @param path        relative path appended to {@link #BASE_URL}
+     * @param elementType the class of each element in the returned list
+     * @return deserialized list of objects
+     * @throws ApiException on non-2xx response or network / parse error
+     */
+    protected <T> List<T> getList(String path, Class<T> elementType) throws ApiException {
+        final HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(BASE_URL + path))
+                .header(HEADER_AUTHORIZATION, bearerToken())
+                .GET()
+                .build();
+        return executeAndDeserializeList(request, elementType);
+    }
+
+    /**
+     * Performs an authenticated GET and deserializes a single response object.
      */
     protected <T> T get(String path, Class<T> responseType) throws ApiException {
         final HttpRequest request = HttpRequest.newBuilder()
@@ -134,6 +152,25 @@ public abstract class BaseApiClient {
             throw new ApiException("Unable to reach the server. Please check your connection.", e);
         }
     }
+
+    private <T> List<T> executeAndDeserializeList(HttpRequest request, Class<T> elementType) throws ApiException {
+        try {
+            final HttpResponse<String> response =
+                    httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() >= 200 && response.statusCode() < 300) {
+                return objectMapper.readValue(response.body(),
+                        objectMapper.getTypeFactory().constructCollectionType(List.class, elementType));
+            }
+
+            throw new ApiException(extractErrorMessage(response.body(), response.statusCode()));
+
+        } catch (IOException | InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new ApiException("Unable to reach the server. Please check your connection.", e);
+        }
+    }
+
 
     /**
      * Attempts to extract a human-readable message from the error response body.

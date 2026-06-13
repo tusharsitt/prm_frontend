@@ -3,6 +3,8 @@ package org.tushar.prm.frontend.api;
 import org.tushar.prm.frontend.core.UserSession;
 import org.tushar.prm.frontend.dto.auth.AuthResponse;
 import org.tushar.prm.frontend.dto.auth.LoginRequest;
+import org.tushar.prm.frontend.dto.auth.RegisterRequest;
+import org.tushar.prm.frontend.dto.auth.RegisterResponse;
 
 /**
  * Handles authentication-related API calls.
@@ -26,6 +28,10 @@ public class AuthClient extends BaseApiClient {
     public void login(LoginRequest request) throws ApiException {
         final AuthResponse response = postPublic("/auth/login", request, AuthResponse.class);
         populateSession(response);
+    }
+
+    public RegisterResponse register(RegisterRequest request) throws ApiException {
+        return post("/auth/register", request, RegisterResponse.class);
     }
 
     private void populateSession(AuthResponse response) {

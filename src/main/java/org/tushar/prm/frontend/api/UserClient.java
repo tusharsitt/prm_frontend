@@ -28,6 +28,34 @@ public class UserClient extends BaseApiClient {
         updateSessionAfterPasswordChange(response);
     }
 
+    public java.util.List<org.tushar.prm.frontend.dto.user.UserResponse> getAllUsers() throws ApiException {
+        return getList("/users", org.tushar.prm.frontend.dto.user.UserResponse.class);
+    }
+
+    public void updateUserPassword(int userId, UpdatePasswordRequest request) throws ApiException {
+        put("/users/" + userId + "/password", request, Void.class);
+    }
+
+    /**
+     * Deactivates a user account, blocking login access and ending all active allocations.
+     *
+     * @param userId the user ID to deactivate
+     * @throws ApiException on HTTP or network error
+     */
+    public void deactivateUser(int userId) throws ApiException {
+        post("/users/" + userId + "/actions/deactivate", "{}", Void.class);
+    }
+
+    /**
+     * Reactivates a previously deactivated user account.
+     *
+     * @param userId the user ID to reactivate
+     * @throws ApiException on HTTP or network error
+     */
+    public void activateUser(int userId) throws ApiException {
+        post("/users/" + userId + "/actions/activate", "{}", Void.class);
+    }
+
     private void updateSessionAfterPasswordChange(AuthResponse response) {
         userSession.setAccessToken(response.getAccessToken());
         userSession.setRefreshToken(response.getRefreshToken());
